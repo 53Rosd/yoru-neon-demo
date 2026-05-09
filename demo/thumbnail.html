@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=1000, initial-scale=1">
+  <title>thumbnail</title>
+  <link href="https://fonts.googleapis.com/css2?family=Audiowide&family=Orbitron:wght@700;900&family=Noto+Sans+JP:wght@700;900&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      width: 1000px;
+      height: 1000px;
+      overflow: hidden;
+      background: #02030a;
+      font-family: "Noto Sans JP", sans-serif;
+    }
+
+    .canvas {
+      position: relative;
+      width: 1000px;
+      height: 1000px;
+      overflow: hidden;
+      isolation: isolate;
+      background:
+        radial-gradient(ellipse at 50% 0%, rgba(176, 38, 255, 0.38) 0%, transparent 54%),
+        radial-gradient(ellipse at 0% 100%, rgba(255, 43, 214, 0.22) 0%, transparent 44%),
+        radial-gradient(ellipse at 100% 80%, rgba(0, 240, 255, 0.16) 0%, transparent 38%),
+        linear-gradient(160deg, #02030a 0%, #08051b 50%, #160722 100%);
+    }
+
+    /* grid */
+    .canvas::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(rgba(176, 38, 255, 0.12) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(176, 38, 255, 0.12) 1px, transparent 1px),
+        linear-gradient(rgba(0, 240, 255, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 240, 255, 0.05) 1px, transparent 1px);
+      background-size: 80px 80px, 80px 80px, 20px 20px, 20px 20px;
+      mask-image: linear-gradient(to bottom, transparent 0%, black 20%, black 80%, transparent 100%);
+      opacity: 0.7;
+    }
+
+    /* scan line */
+    .canvas::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(255,255,255,0.015) 0 1px,
+        transparent 1px 4px
+      );
+      pointer-events: none;
+    }
+
+    /* ── top bar ── */
+    .top-bar {
+      position: absolute;
+      top: 40px;
+      left: 48px;
+      right: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .badge {
+      padding: 6px 16px;
+      border: 1px solid rgba(176, 38, 255, 0.6);
+      border-radius: 2px;
+      font-family: "Audiowide", sans-serif;
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      color: rgba(247, 239, 255, 0.6);
+      text-transform: uppercase;
+      background: rgba(176, 38, 255, 0.08);
+    }
+
+    .tag-obs {
+      font-family: "Audiowide", sans-serif;
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      color: rgba(0, 240, 255, 0.7);
+      text-transform: uppercase;
+    }
+
+    /* ── main title ── */
+    .title-block {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) translateY(-60px);
+      text-align: center;
+      width: 900px;
+    }
+
+    .eyebrow {
+      font-family: "Audiowide", sans-serif;
+      font-size: 13px;
+      letter-spacing: 0.3em;
+      color: rgba(247, 239, 255, 0.45);
+      text-transform: uppercase;
+      margin-bottom: 18px;
+    }
+
+    .main-title {
+      font-family: "Audiowide", sans-serif;
+      font-size: 128px;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #fff9ff;
+      text-shadow:
+        0 0 4px #fff,
+        0 0 16px #b026ff,
+        0 0 36px #b026ff,
+        0 0 64px rgba(255, 43, 214, 0.6),
+        0 0 100px rgba(176, 38, 255, 0.3);
+      line-height: 1;
+      margin-bottom: 16px;
+    }
+
+    .sub-title {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      color: rgba(247, 239, 255, 0.75);
+      text-shadow: 0 0 10px rgba(255, 43, 214, 0.4);
+    }
+
+    /* ── color dots ── */
+    .color-row {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) translateY(74px);
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+    }
+
+    .dot-pink  { background: #ff2bd6; box-shadow: 0 0 10px #ff2bd6; }
+    .dot-cyan  { background: #00f0ff; box-shadow: 0 0 10px #00f0ff; }
+    .dot-purple{ background: #b026ff; box-shadow: 0 0 10px #b026ff; }
+
+    .dot-label {
+      font-family: "Audiowide", sans-serif;
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      color: rgba(247, 239, 255, 0.5);
+      text-transform: uppercase;
+      margin-left: 4px;
+    }
+
+    /* ── preview card ── */
+    .preview-card {
+      position: absolute;
+      bottom: 120px;
+      left: 48px;
+      right: 48px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .card {
+      background: rgba(10, 8, 26, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 6px;
+      padding: 20px 24px;
+      backdrop-filter: blur(8px);
+    }
+
+    .card-label {
+      font-family: "Audiowide", sans-serif;
+      font-size: 9px;
+      letter-spacing: 0.24em;
+      color: rgba(247, 239, 255, 0.35);
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: rgba(247, 239, 255, 0.9);
+      margin-bottom: 10px;
+    }
+
+    /* simulated comment lines */
+    .comment-line {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 7px;
+    }
+
+    .c-name {
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .c-name-pink   { color: #ff2bd6; text-shadow: 0 0 6px #ff2bd6; }
+    .c-name-cyan   { color: #00f0ff; text-shadow: 0 0 6px #00f0ff; }
+    .c-name-purple { color: #b026ff; text-shadow: 0 0 6px #b026ff; }
+
+    .c-text {
+      font-size: 11px;
+      color: rgba(247, 239, 255, 0.65);
+    }
+
+    /* waiting mini */
+    .waiting-mini {
+      background:
+        radial-gradient(ellipse at 50% 40%, rgba(176, 38, 255, 0.3), transparent 60%),
+        linear-gradient(140deg, #02030a, #08051b, #160722);
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 110px;
+    }
+
+    .waiting-mini-text {
+      font-family: "Audiowide", sans-serif;
+      font-size: 22px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #fff9ff;
+      text-shadow: 0 0 6px #fff, 0 0 18px #b026ff, 0 0 36px rgba(255,43,214,0.5);
+    }
+
+    /* ── corner lines ── */
+    .corner {
+      position: absolute;
+      width: 60px;
+      height: 60px;
+    }
+
+    .corner.tl { top: 28px; left: 28px; border-top: 2px solid rgba(176,38,255,0.5); border-left: 2px solid rgba(176,38,255,0.5); }
+    .corner.br { bottom: 28px; right: 28px; border-bottom: 2px solid rgba(255,43,214,0.5); border-right: 2px solid rgba(255,43,214,0.5); }
+
+    /* ── bottom bar ── */
+    .bottom-bar {
+      position: absolute;
+      bottom: 40px;
+      left: 48px;
+      right: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .contents-label {
+      font-family: "Audiowide", sans-serif;
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      color: rgba(247,239,255,0.4);
+      text-transform: uppercase;
+    }
+
+    .contents-items {
+      font-size: 12px;
+      color: rgba(247,239,255,0.55);
+      letter-spacing: 0.06em;
+    }
+
+    .price-tag {
+      font-family: "Audiowide", sans-serif;
+      font-size: 20px;
+      letter-spacing: 0.06em;
+      color: #fff9ff;
+      text-shadow: 0 0 10px rgba(176,38,255,0.6);
+    }
+  </style>
+</head>
+<body>
+  <div class="canvas">
+    <div class="corner tl"></div>
+    <div class="corner br"></div>
+
+    <div class="top-bar">
+      <span class="badge">Streaming Assets</span>
+      <span class="tag-obs">OBS / YouTubeLive 対応</span>
+    </div>
+
+    <div class="title-block">
+      <p class="eyebrow">Yoru Neon — 配信スターターセット</p>
+      <h1 class="main-title">夜NEON</h1>
+      <p class="sub-title">配信スターターセット</p>
+    </div>
+
+    <div class="color-row">
+      <div class="dot dot-pink"></div>
+      <div class="dot dot-cyan"></div>
+      <div class="dot dot-purple"></div>
+      <span class="dot-label">3 Color Variants</span>
+    </div>
+
+    <div class="preview-card">
+      <div class="card">
+        <p class="card-label">Comment CSS</p>
+        <p class="card-title">コメントCSS × 3色</p>
+        <div class="comment-line">
+          <span class="c-name c-name-pink">夜空ひかり /</span>
+          <span class="c-text">こんばんは〜！</span>
+        </div>
+        <div class="comment-line">
+          <span class="c-name c-name-cyan">NeonCat /</span>
+          <span class="c-text">デザインきれい 🌙</span>
+        </div>
+        <div class="comment-line">
+          <span class="c-name c-name-purple">mochi_w /</span>
+          <span class="c-text">アニメーションいい</span>
+        </div>
+      </div>
+      <div class="card">
+        <p class="card-label">Waiting Screen</p>
+        <p class="card-title">待機画面HTML × 1</p>
+        <div class="waiting-mini">
+          <span class="waiting-mini-text">Starting Soon</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="bottom-bar">
+      <div>
+        <p class="contents-label">Contents</p>
+        <p class="contents-items">コメントCSS（Pink / Cyan / Purple）＋ 待機画面HTML ＋ README</p>
+      </div>
+      <span class="price-tag">¥1,500</span>
+    </div>
+  </div>
+</body>
+</html>
