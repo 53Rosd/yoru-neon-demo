@@ -167,7 +167,6 @@
     .waiting-wrap {
       position: relative;
       width: 100%;
-      padding-top: 56.25%;
       background: #000;
       border: 1px solid var(--border);
       border-radius: 6px;
@@ -176,9 +175,10 @@
 
     .waiting-wrap iframe {
       position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
+      top: 0;
+      left: 0;
+      width: 1920px;
+      height: 1080px;
       border: none;
       transform-origin: top left;
     }
@@ -308,6 +308,19 @@
         iframe.src = 'comment-preview.html?color=' + btn.dataset.color;
       });
     });
+
+    // 待機画面iframeを縮小スケール
+    const waitingWrap = document.querySelector('.waiting-wrap');
+    const waitingIframe = waitingWrap.querySelector('iframe');
+
+    function scaleWaiting() {
+      const scale = waitingWrap.offsetWidth / 1920;
+      waitingIframe.style.transform = 'scale(' + scale + ')';
+      waitingWrap.style.height = Math.round(1080 * scale) + 'px';
+    }
+
+    scaleWaiting();
+    window.addEventListener('resize', scaleWaiting);
   </script>
 </body>
 </html>
