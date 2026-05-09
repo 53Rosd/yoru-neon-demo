@@ -1,0 +1,214 @@
+/*
+  夜neon - YouTubeLive Comment CSS - Cyan Neon
+
+  使用方法（OBSへの貼り付け手順）
+  1. OBSの「ブラウザソース」を開きます。
+  2. Streamlabs / Nightbot / chat.v2 などのチャットURLを設定します。
+  3. 「カスタムCSS」欄に、このCSSをすべて貼り付けます。
+  4. チャット欄を更新して、表示を確認してください。
+
+  カスタマイズポイント（CSS変数）
+  - --yn-main: メインのネオン色
+  - --yn-accent: 反射や強調に使うアクセント色
+  - --yn-bg: コメント背景の暗さ
+  - --yn-name-glow / --yn-message-glow: 発光の強さ
+
+  セレクタについて
+  YouTube標準DOM（yt-live-chat-text-message-renderer, #author-name, #message）を中心に、
+  Streamlabs等で使われやすい .message, .name, .meta などのフォールバックも併記しています。
+*/
+
+@import url("https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&display=swap");
+
+:root {
+  --yn-main: #00f0ff;
+  --yn-accent: #0affc4;
+  --yn-white-core: #f4ffff;
+  --yn-text: #f0fbff;
+  --yn-muted: rgba(240, 251, 255, 0.72);
+  --yn-bg: rgba(5, 10, 18, 0.58);
+  --yn-bg-strong: rgba(6, 14, 24, 0.78);
+  --yn-border: rgba(0, 240, 255, 0.9);
+  --yn-radius: 10px;
+  --yn-blur: 10px;
+  --yn-name-glow: 0 0 2px var(--yn-white-core), 0 0 6px var(--yn-main), 0 0 12px var(--yn-main), 0 0 22px var(--yn-accent), 0 0 34px rgba(0, 240, 255, 0.5);
+  --yn-message-glow: 0 0 1px var(--yn-white-core), 0 0 5px rgba(0, 240, 255, 0.45), 0 0 10px rgba(0, 240, 255, 0.3), 0 0 18px rgba(10, 255, 196, 0.18);
+  --yn-panel-shadow: 0 10px 30px rgba(0, 0, 0, 0.34), inset 0 0 18px rgba(0, 240, 255, 0.08);
+}
+
+body,
+yt-live-chat-app,
+yt-live-chat-renderer {
+  background: transparent !important;
+  overflow: hidden;
+  font-family: "Orbitron", "Noto Sans JP", "Hiragino Kaku Gothic ProN", Meiryo, sans-serif;
+}
+
+yt-live-chat-header-renderer,
+yt-live-chat-message-input-renderer,
+yt-live-chat-viewer-engagement-message-renderer,
+yt-live-chat-mode-change-message-renderer,
+yt-live-chat-banner-manager,
+#ticker,
+#panel-pages,
+.streamlabs-chatbot,
+.chat-input {
+  display: none !important;
+}
+
+yt-live-chat-item-list-renderer #items,
+.sl__chat__layout,
+.chat-messages,
+.messages {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+}
+
+yt-live-chat-text-message-renderer,
+yt-live-chat-paid-message-renderer,
+yt-live-chat-paid-sticker-renderer,
+.chat-line,
+.message-row,
+.message {
+  position: relative;
+  margin: 0;
+  padding: 10px 14px 10px 18px;
+  overflow: hidden;
+  color: var(--yn-text);
+  background:
+    linear-gradient(115deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.02)),
+    var(--yn-bg);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-left: 3px solid var(--yn-border);
+  border-radius: var(--yn-radius);
+  box-shadow: var(--yn-panel-shadow);
+  backdrop-filter: blur(var(--yn-blur)) saturate(140%);
+  -webkit-backdrop-filter: blur(var(--yn-blur)) saturate(140%);
+  animation: yn-fade-slide 260ms ease-out both;
+}
+
+yt-live-chat-text-message-renderer::before,
+yt-live-chat-paid-message-renderer::before,
+yt-live-chat-paid-sticker-renderer::before,
+.chat-line::before,
+.message-row::before,
+.message::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  background: linear-gradient(180deg, var(--yn-white-core), var(--yn-main), var(--yn-accent));
+  box-shadow: 0 0 8px var(--yn-main), 0 0 18px rgba(0, 240, 255, 0.55);
+  pointer-events: none;
+}
+
+#author-name,
+yt-live-chat-author-chip #author-name,
+.name,
+.username,
+.author,
+.meta {
+  color: var(--yn-white-core) !important;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-shadow: var(--yn-name-glow);
+}
+
+#author-name::after,
+.name::after,
+.username::after {
+  content: " /";
+  color: var(--yn-accent);
+  opacity: 0.78;
+  text-shadow: 0 0 5px var(--yn-accent), 0 0 12px rgba(10, 255, 196, 0.45);
+}
+
+#message,
+yt-live-chat-text-message-renderer #message,
+.message .text,
+.message-text,
+.text,
+.comment {
+  color: var(--yn-text) !important;
+  font-weight: 500;
+  line-height: 1.55;
+  letter-spacing: 0;
+  text-shadow: var(--yn-message-glow);
+}
+
+yt-live-chat-text-message-renderer[author-type="owner"],
+yt-live-chat-text-message-renderer[author-type="moderator"],
+yt-live-chat-text-message-renderer[author-type="member"] {
+  background:
+    linear-gradient(115deg, rgba(0, 240, 255, 0.18), rgba(255, 255, 255, 0.03)),
+    var(--yn-bg-strong);
+}
+
+yt-live-chat-text-message-renderer[author-type="owner"] #author-name,
+yt-live-chat-text-message-renderer[author-type="moderator"] #author-name,
+yt-live-chat-text-message-renderer[author-type="member"] #author-name {
+  color: #ffffff !important;
+}
+
+yt-live-chat-paid-message-renderer,
+yt-live-chat-paid-sticker-renderer,
+.superchat,
+.paid-message {
+  --yn-super-main: #ffd166;
+  --yn-super-accent: #0affc4;
+  background:
+    linear-gradient(115deg, rgba(255, 209, 102, 0.22), rgba(0, 240, 255, 0.14)),
+    rgba(6, 12, 18, 0.82);
+  border-left-color: var(--yn-super-main);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.36), inset 0 0 22px rgba(255, 209, 102, 0.12), 0 0 18px rgba(0, 240, 255, 0.18);
+}
+
+yt-live-chat-paid-message-renderer #purchase-amount,
+yt-live-chat-paid-sticker-renderer #purchase-amount,
+.superchat .amount,
+.paid-message .amount {
+  color: #fffdf4 !important;
+  font-weight: 700;
+  text-shadow: 0 0 2px #ffffff, 0 0 7px var(--yn-super-main), 0 0 14px var(--yn-super-main), 0 0 24px var(--yn-super-accent);
+}
+
+yt-live-chat-paid-message-renderer[style*="background-color: rgb(0, 191, 165)"],
+yt-live-chat-paid-message-renderer[style*="background-color: rgb(30, 136, 229)"] {
+  --yn-super-main: #0affc4;
+  --yn-super-accent: #00f0ff;
+}
+
+yt-live-chat-paid-message-renderer[style*="background-color: rgb(245, 0, 87)"],
+yt-live-chat-paid-message-renderer[style*="background-color: rgb(230, 81, 0)"] {
+  --yn-super-main: #ff6ec7;
+  --yn-super-accent: #00f0ff;
+}
+
+yt-live-chat-paid-message-renderer[style*="background-color: rgb(213, 0, 0)"] {
+  --yn-super-main: #ffffff;
+  --yn-super-accent: #00f0ff;
+  box-shadow: 0 0 20px rgba(255, 255, 255, 0.22), 0 0 34px rgba(0, 240, 255, 0.36);
+}
+
+img,
+yt-img-shadow img,
+.emote,
+.emoji {
+  vertical-align: middle;
+  filter: drop-shadow(0 0 4px rgba(0, 240, 255, 0.32));
+}
+
+@keyframes yn-fade-slide {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+

@@ -1,0 +1,383 @@
+<!--
+  夜neon - OBS Waiting Screen
+
+  使用方法（OBSブラウザソースで読み込む手順）
+  1. OBSで「ソース」→「+」→「ブラウザ」を追加します。
+  2. 「ローカルファイル」にチェックを入れ、このHTMLファイルを選択します。
+  3. 幅を 1920、高さを 1080 に設定します。
+  4. 必要に応じて下の「CUSTOMIZE」欄のテキストや色を編集してください。
+
+  カスタマイズポイント
+  - メインテキスト: HTML内の .hero-title / .hero-subtitle / .status-text を変更
+  - カラー変数: CSS内の :root にある --yn-main / --yn-accent / --yn-pink を変更
+  - シーン名: Starting Soon を Be Right Back / 準備中 / 雑談準備中 などに差し替え可能
+
+  注意
+  - OBS向けの1ファイル完結HTMLです。
+  - アニメーションはtransform / opacity中心で、過度な点滅を避けたゆったりした設計です。
+-->
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=1920, height=1080, initial-scale=1">
+  <title>夜neon - Starting Soon</title>
+  <style>
+    @import url("https://fonts.googleapis.com/css2?family=Audiowide&family=Noto+Sans+JP:wght@400;700;900&display=swap");
+
+    :root {
+      /* =========================================
+         CUSTOMIZE: カラー変更は主にここだけでOK
+         ========================================= */
+      --yn-main: #b026ff;
+      --yn-accent: #7d00ff;
+      --yn-pink: #ff2bd6;
+      --yn-cyan: #00f0ff;
+      --yn-white: #fff9ff;
+      --yn-text: #f7efff;
+      --yn-muted: rgba(247, 239, 255, 0.72);
+      --yn-bg-1: #02030a;
+      --yn-bg-2: #08051b;
+      --yn-bg-3: #180824;
+      --yn-panel: rgba(8, 6, 22, 0.44);
+      --yn-grid: rgba(176, 38, 255, 0.14);
+      --yn-grid-soft: rgba(0, 240, 255, 0.07);
+      --yn-glow-title: 0 0 3px var(--yn-white),
+        0 0 9px var(--yn-main),
+        0 0 18px var(--yn-main),
+        0 0 34px var(--yn-accent),
+        0 0 58px rgba(255, 43, 214, 0.48);
+      --yn-glow-soft: 0 0 2px var(--yn-white),
+        0 0 8px rgba(176, 38, 255, 0.62),
+        0 0 18px rgba(255, 43, 214, 0.34);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      width: 1920px;
+      height: 1080px;
+      margin: 0;
+      overflow: hidden;
+      background: #000;
+    }
+
+    body {
+      font-family: "Noto Sans JP", system-ui, sans-serif;
+      color: var(--yn-text);
+    }
+
+    .scene {
+      position: relative;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      isolation: isolate;
+      background:
+        radial-gradient(circle at 50% 42%, rgba(176, 38, 255, 0.26), transparent 28%),
+        radial-gradient(circle at 18% 22%, rgba(255, 43, 214, 0.22), transparent 24%),
+        radial-gradient(circle at 82% 78%, rgba(0, 240, 255, 0.13), transparent 24%),
+        linear-gradient(140deg, var(--yn-bg-1) 0%, var(--yn-bg-2) 48%, var(--yn-bg-3) 100%);
+    }
+
+    .scene::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      background:
+        linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, var(--yn-grid) 1px, transparent 1px),
+        linear-gradient(rgba(0, 240, 255, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, var(--yn-grid-soft) 1px, transparent 1px);
+      background-size: 120px 120px, 120px 120px, 40px 40px, 40px 40px;
+      mask-image: linear-gradient(to bottom, transparent 0%, black 16%, black 88%, transparent 100%);
+      opacity: 0.62;
+      transform: perspective(760px) rotateX(58deg) translateY(-110px);
+      transform-origin: center bottom;
+      animation: grid-drift 18s linear infinite;
+      will-change: transform;
+    }
+
+    .scene::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      pointer-events: none;
+      background:
+        linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.04) 48%, rgba(255, 43, 214, 0.18) 50%, rgba(0, 240, 255, 0.1) 53%, transparent 100%),
+        repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.018) 0 1px, transparent 1px 5px);
+      opacity: 0.42;
+      transform: translateX(-110%);
+      animation: scan-sweep 7.5s ease-in-out infinite;
+      will-change: transform, opacity;
+    }
+
+    .city-glow {
+      position: absolute;
+      inset: auto 0 0;
+      z-index: 1;
+      height: 42%;
+      background:
+        linear-gradient(to top, rgba(0, 0, 0, 0.54), transparent 74%),
+        radial-gradient(ellipse at 50% 100%, rgba(176, 38, 255, 0.36), transparent 54%),
+        repeating-linear-gradient(90deg, transparent 0 78px, rgba(255, 43, 214, 0.16) 78px 82px, transparent 82px 144px);
+      opacity: 0.66;
+    }
+
+    .particles,
+    .particles::before,
+    .particles::after {
+      position: absolute;
+      z-index: 2;
+      width: 4px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.72);
+      box-shadow:
+        120px 190px 0 rgba(176, 38, 255, 0.42),
+        310px 780px 0 rgba(0, 240, 255, 0.28),
+        470px 330px 0 rgba(255, 43, 214, 0.36),
+        680px 150px 0 rgba(255, 255, 255, 0.24),
+        880px 890px 0 rgba(176, 38, 255, 0.32),
+        1110px 260px 0 rgba(0, 240, 255, 0.28),
+        1260px 720px 0 rgba(255, 43, 214, 0.3),
+        1480px 420px 0 rgba(255, 255, 255, 0.22),
+        1660px 160px 0 rgba(176, 38, 255, 0.36),
+        1810px 840px 0 rgba(0, 240, 255, 0.24);
+      filter: drop-shadow(0 0 8px var(--yn-main));
+      opacity: 0.68;
+      animation: particle-float 9s ease-in-out infinite alternate;
+      will-change: transform, opacity;
+    }
+
+    .particles {
+      top: 0;
+      left: 0;
+    }
+
+    .particles::before,
+    .particles::after {
+      content: "";
+      top: 30px;
+      left: 60px;
+    }
+
+    .particles::before {
+      transform: scale(0.72);
+      animation-duration: 12s;
+      animation-delay: -3s;
+    }
+
+    .particles::after {
+      transform: scale(1.2);
+      animation-duration: 15s;
+      animation-delay: -7s;
+      opacity: 0.34;
+    }
+
+    .content {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      display: grid;
+      place-items: center;
+      padding: 80px;
+    }
+
+    .hero {
+      width: 1260px;
+      min-height: 420px;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      background:
+        linear-gradient(120deg, rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0.012)),
+        var(--yn-panel);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      border-left: 4px solid var(--yn-main);
+      border-right: 4px solid rgba(255, 43, 214, 0.68);
+      box-shadow:
+        0 0 36px rgba(176, 38, 255, 0.24),
+        0 24px 80px rgba(0, 0, 0, 0.42),
+        inset 0 0 32px rgba(176, 38, 255, 0.1);
+      backdrop-filter: blur(12px) saturate(135%);
+      -webkit-backdrop-filter: blur(12px) saturate(135%);
+    }
+
+    .hero-inner {
+      padding: 54px 72px 60px;
+    }
+
+    .eyebrow {
+      margin: 0 0 22px;
+      color: var(--yn-muted);
+      font-family: "Audiowide", "Noto Sans JP", sans-serif;
+      font-size: 24px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      text-shadow: var(--yn-glow-soft);
+    }
+
+    /* =========================================
+       CUSTOMIZE: メインテキスト変更箇所
+       Starting Soon... を Be Right Back などに変更できます
+       ========================================= */
+    .hero-title {
+      margin: 0;
+      color: var(--yn-white);
+      font-family: "Audiowide", "Noto Sans JP", sans-serif;
+      font-size: 116px;
+      line-height: 1.05;
+      letter-spacing: 0;
+      text-transform: uppercase;
+      text-shadow: var(--yn-glow-title);
+      animation: neon-breathe 4.8s ease-in-out infinite;
+      will-change: opacity, filter;
+    }
+
+    .hero-subtitle {
+      margin: 26px 0 0;
+      color: var(--yn-white);
+      font-size: 42px;
+      font-weight: 900;
+      letter-spacing: 0.12em;
+      text-shadow: 0 0 2px var(--yn-white), 0 0 10px var(--yn-pink), 0 0 24px rgba(255, 43, 214, 0.36);
+    }
+
+    .status-text {
+      margin: 30px auto 0;
+      width: max-content;
+      max-width: 100%;
+      padding: 10px 22px;
+      color: var(--yn-muted);
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      border-top: 1px solid rgba(255, 255, 255, 0.16);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+      text-shadow: 0 0 8px rgba(0, 240, 255, 0.36);
+    }
+
+    .brand {
+      position: absolute;
+      right: 54px;
+      bottom: 42px;
+      z-index: 5;
+      color: var(--yn-white);
+      font-family: "Audiowide", "Noto Sans JP", sans-serif;
+      font-size: 26px;
+      letter-spacing: 0.08em;
+      text-shadow: 0 0 2px var(--yn-white), 0 0 9px var(--yn-main), 0 0 18px var(--yn-pink);
+      opacity: 0.86;
+    }
+
+    .corner-line {
+      position: absolute;
+      z-index: 5;
+      width: 220px;
+      height: 90px;
+      border-color: rgba(255, 255, 255, 0.22);
+      filter: drop-shadow(0 0 10px rgba(176, 38, 255, 0.42));
+      opacity: 0.72;
+    }
+
+    .corner-line.top-left {
+      top: 44px;
+      left: 54px;
+      border-top: 2px solid var(--yn-main);
+      border-left: 2px solid var(--yn-main);
+    }
+
+    .corner-line.bottom-right {
+      right: 54px;
+      bottom: 92px;
+      border-right: 2px solid var(--yn-pink);
+      border-bottom: 2px solid var(--yn-pink);
+    }
+
+    @keyframes grid-drift {
+      from {
+        transform: perspective(760px) rotateX(58deg) translateY(-110px);
+      }
+
+      to {
+        transform: perspective(760px) rotateX(58deg) translateY(10px);
+      }
+    }
+
+    @keyframes scan-sweep {
+      0% {
+        opacity: 0;
+        transform: translateX(-110%);
+      }
+
+      18%,
+      72% {
+        opacity: 0.42;
+      }
+
+      100% {
+        opacity: 0;
+        transform: translateX(110%);
+      }
+    }
+
+    @keyframes neon-breathe {
+      0%,
+      100% {
+        opacity: 0.86;
+        filter: saturate(0.94);
+      }
+
+      50% {
+        opacity: 1;
+        filter: saturate(1.16);
+      }
+    }
+
+    @keyframes particle-float {
+      from {
+        opacity: 0.42;
+        transform: translate3d(0, 14px, 0);
+      }
+
+      to {
+        opacity: 0.78;
+        transform: translate3d(26px, -18px, 0);
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="scene" aria-label="夜neon OBS waiting screen">
+    <div class="city-glow" aria-hidden="true"></div>
+    <div class="particles" aria-hidden="true"></div>
+    <div class="corner-line top-left" aria-hidden="true"></div>
+    <div class="corner-line bottom-right" aria-hidden="true"></div>
+
+    <section class="content">
+      <div class="hero">
+        <div class="hero-inner">
+          <p class="eyebrow">Yoru Neon Stream</p>
+
+          <!-- CUSTOMIZE: メイン表示。例: Be Right Back / Intermission / 準備中 -->
+          <h1 class="hero-title">Starting Soon...</h1>
+
+          <!-- CUSTOMIZE: 日本語サブテキスト。不要なら空にするか削除してください。 -->
+          <p class="hero-subtitle">準備中</p>
+
+          <!-- CUSTOMIZE: 補足テキスト。シーンに合わせて変更できます。 -->
+          <p class="status-text">深夜のネオンが灯るまで、少しだけお待ちください</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="brand">夜neon</div>
+  </main>
+</body>
+</html>

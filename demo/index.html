@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>夜neon 配信スターターセット — デモページ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Audiowide&family=Orbitron:wght@500;700&family=Noto+Sans+JP:wght@400;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #02030a;
+      --surface: rgba(12, 10, 28, 0.72);
+      --border: rgba(255, 255, 255, 0.1);
+      --purple: #b026ff;
+      --pink: #ff2bd6;
+      --cyan: #00f0ff;
+      --white: #f7efff;
+      --muted: rgba(247, 239, 255, 0.55);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--white);
+      font-family: "Noto Sans JP", system-ui, sans-serif;
+      min-height: 100vh;
+    }
+
+    /* ── header ── */
+    .site-header {
+      padding: 48px 24px 32px;
+      text-align: center;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .site-header .eyebrow {
+      font-family: "Audiowide", sans-serif;
+      font-size: 13px;
+      letter-spacing: 0.22em;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+
+    .site-header h1 {
+      font-family: "Audiowide", sans-serif;
+      font-size: clamp(26px, 5vw, 48px);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      text-shadow: 0 0 4px #fff, 0 0 14px var(--purple), 0 0 28px var(--pink);
+      margin-bottom: 14px;
+    }
+
+    .site-header .desc {
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.8;
+      max-width: 560px;
+      margin: 0 auto 28px;
+    }
+
+    .btn-booth {
+      display: inline-block;
+      padding: 14px 36px;
+      background: linear-gradient(120deg, var(--purple), var(--pink));
+      border-radius: 4px;
+      color: #fff;
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: 0.08em;
+      text-decoration: none;
+      box-shadow: 0 0 18px rgba(176, 38, 255, 0.44);
+      transition: opacity 0.18s;
+    }
+
+    .btn-booth:hover { opacity: 0.82; }
+
+    /* ── sections ── */
+    .demo-section {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 64px 24px;
+    }
+
+    .demo-section + .demo-section {
+      border-top: 1px solid var(--border);
+    }
+
+    .section-label {
+      font-family: "Audiowide", sans-serif;
+      font-size: 11px;
+      letter-spacing: 0.24em;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .section-title {
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      margin-bottom: 8px;
+      text-shadow: 0 0 10px rgba(176, 38, 255, 0.5);
+    }
+
+    .section-desc {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.8;
+      margin-bottom: 32px;
+    }
+
+    /* ── comment preview ── */
+    .color-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      padding: 8px 22px;
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      color: var(--muted);
+      font-family: "Noto Sans JP", sans-serif;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.16s;
+    }
+
+    .tab-btn[data-color="pink"].active {
+      border-color: #ff2bd6;
+      color: #ff2bd6;
+      box-shadow: 0 0 10px rgba(255, 43, 214, 0.35);
+    }
+
+    .tab-btn[data-color="cyan"].active {
+      border-color: #00f0ff;
+      color: #00f0ff;
+      box-shadow: 0 0 10px rgba(0, 240, 255, 0.35);
+    }
+
+    .tab-btn[data-color="purple"].active {
+      border-color: #b026ff;
+      color: #b026ff;
+      box-shadow: 0 0 10px rgba(176, 38, 255, 0.35);
+    }
+
+    .comment-stage {
+      background: rgba(6, 5, 18, 0.62);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 16px 12px;
+      min-height: 320px;
+      position: relative;
+    }
+
+    /* CSSはJSで<link>を差し替える */
+
+    /* ── waiting screen preview ── */
+    .waiting-wrap {
+      position: relative;
+      width: 100%;
+      padding-top: 56.25%;
+      background: #000;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    .waiting-wrap iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: none;
+      transform-origin: top left;
+    }
+
+    /* ── contents list ── */
+    .contents-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+    }
+
+    .content-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 20px;
+    }
+
+    .content-card .card-icon {
+      font-family: "Audiowide", sans-serif;
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .content-card .card-title {
+      font-weight: 700;
+      font-size: 15px;
+      margin-bottom: 6px;
+    }
+
+    .content-card .card-body {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    /* ── footer ── */
+    .site-footer {
+      padding: 40px 24px;
+      text-align: center;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="site-header">
+    <p class="eyebrow">Demo — Streaming Assets</p>
+    <h1>夜neon</h1>
+    <p class="desc">
+      深夜の繁華街、雨に濡れたアスファルト、静かに光るネオンサイン。<br>
+      YouTubeLiveのコメント欄と配信待機画面を、夜neonの世界観で統一するセットです。
+    </p>
+    <a class="btn-booth" href="https://booth.pm" target="_blank" rel="noopener">BOOTH で購入する</a>
+  </header>
+
+  <!-- セット内容 -->
+  <section class="demo-section">
+    <p class="section-label">Contents</p>
+    <h2 class="section-title">セット内容</h2>
+    <div class="contents-grid">
+      <div class="content-card">
+        <p class="card-icon">COMMENT CSS</p>
+        <p class="card-title">YouTubeLive用コメントCSS × 3色</p>
+        <p class="card-body">Pink Neon / Cyan Neon / Purple Neon<br>OBSのカスタムCSS欄に貼るだけで適用できます。</p>
+      </div>
+      <div class="content-card">
+        <p class="card-icon">WAITING SCREEN</p>
+        <p class="card-title">OBS待機画面HTML × 1</p>
+        <p class="card-body">1920×1080固定。ローカルファイルとして読み込むだけ。アニメーションで動き続けます。</p>
+      </div>
+      <div class="content-card">
+        <p class="card-icon">README</p>
+        <p class="card-title">導入手順・カスタマイズガイド</p>
+        <p class="card-body">Streamlabs / Nightbot への設定手順、色の変え方、よくあるトラブルをまとめています。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- コメントCSSデモ -->
+  <section class="demo-section">
+    <p class="section-label">Demo — Comment CSS</p>
+    <h2 class="section-title">コメントCSSプレビュー</h2>
+    <p class="section-desc">
+      カラーを切り替えてプレビューできます。実際のOBS上では、YouTubeLiveのコメントにそのまま適用されます。
+    </p>
+
+    <div class="color-tabs">
+      <button class="tab-btn active" data-color="pink">Pink Neon</button>
+      <button class="tab-btn" data-color="cyan">Cyan Neon</button>
+      <button class="tab-btn" data-color="purple">Purple Neon</button>
+    </div>
+
+    <div class="comment-stage">
+      <link id="comment-css" rel="stylesheet" href="../dist/yoruneon-comment-pink.css">
+      <div class="messages">
+        <div class="message">
+          <span class="name">夜空ひかり</span>
+          <span class="text">こんばんは〜！配信始まった！</span>
+        </div>
+        <div class="message">
+          <span class="name">reizero_dev</span>
+          <span class="text">お疲れ様です！今日も楽しみにしてました</span>
+        </div>
+        <div class="message">
+          <span class="name">NeonCat404</span>
+          <span class="text">このデザインめちゃくちゃ好きです 🌙</span>
+        </div>
+        <div class="message">
+          <span class="name">夜空ひかり</span>
+          <span class="text">今日はゲーム予定ですか？</span>
+        </div>
+        <div class="message">
+          <span class="name">mochi_wave</span>
+          <span class="text">アニメーションきれい</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 待機画面デモ -->
+  <section class="demo-section">
+    <p class="section-label">Demo — Waiting Screen</p>
+    <h2 class="section-title">待機画面プレビュー</h2>
+    <p class="section-desc">
+      OBSでローカルファイルとして読み込むと、このまま1920×1080で表示されます。
+    </p>
+    <div class="waiting-wrap">
+      <iframe src="../dist/yoruneon-waiting.html" title="夜neon 待機画面プレビュー" loading="lazy"></iframe>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <p>夜neon 配信スターターセット &nbsp;/&nbsp; <a href="https://booth.pm" target="_blank" rel="noopener" style="color:inherit">BOOTH で購入する</a></p>
+  </footer>
+
+  <script>
+    const cssLink = document.getElementById('comment-css');
+    const tabs = document.querySelectorAll('.tab-btn');
+    const base = '../dist/yoruneon-comment-';
+
+    tabs.forEach(btn => {
+      btn.addEventListener('click', () => {
+        tabs.forEach(t => t.classList.remove('active'));
+        btn.classList.add('active');
+        cssLink.href = base + btn.dataset.color + '.css';
+      });
+    });
+  </script>
+</body>
+</html>
