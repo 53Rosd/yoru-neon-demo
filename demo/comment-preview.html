@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    html, body {
+      margin: 0;
+      padding: 12px;
+      background: rgba(6, 5, 18, 0.96);
+      height: 100%;
+    }
+  </style>
+  <link id="comment-css" rel="stylesheet" href="">
+  <script>
+    const color = new URLSearchParams(location.search).get('color') || 'pink';
+    document.getElementById('comment-css').href = '../dist/yoruneon-comment-' + color + '.css';
+  </script>
+</head>
+<body>
+  <div class="messages">
+    <div class="message">
+      <span class="name">夜空ひかり</span>
+      <span class="text">こんばんは〜！配信始まった！</span>
+    </div>
+    <div class="message">
+      <span class="name">reizero_dev</span>
+      <span class="text">お疲れ様です！今日も楽しみにしてました</span>
+    </div>
+    <div class="message">
+      <span class="name">NeonCat404</span>
+      <span class="text">このデザインめちゃくちゃ好きです 🌙</span>
+    </div>
+    <div class="message">
+      <span class="name">夜空ひかり</span>
+      <span class="text">今日はゲーム予定ですか？</span>
+    </div>
+    <div class="message">
+      <span class="name">mochi_wave</span>
+      <span class="text">アニメーションきれい</span>
+    </div>
+  </div>
+</body>
+</html>
